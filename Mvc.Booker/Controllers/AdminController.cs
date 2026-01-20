@@ -39,26 +39,52 @@ public class AdminController(ApplicationDbContext context) : Controller
         var startDate = DateTime.UtcNow.Date;
         var endDate = startDate.AddDays(14);
 
-        var reservations = await context.Reservations
-            .Include(r => r.Service)
-            .Include(r => r.TimeSlot)
-            .Include(r => r.User)
-            .Where(r => r.TimeSlot != null && r.TimeSlot.Start >= startDate && r.TimeSlot.Start < endDate)
-            .OrderBy(r => r.TimeSlot!.Start)
+        var timeSlots = await context.TimeSlots
+            .Include(ts => ts.Service)
+            .Include(ts => ts.Reservations)
+            .ThenInclude(r => r.User)
+            .Where(ts => ts.IsActive && ts.Start >= startDate && ts.Start < endDate)
+            .OrderBy(ts => ts.Start)
             .AsNoTracking()
             .ToListAsync();
 
-        var entriesByDay = reservations
-            .GroupBy(r => r.TimeSlot!.Start.Date)
+        var entriesByDay = timeSlots
+            .GroupBy(ts => ts.Start.Date)
             .ToDictionary(
                 g => g.Key,
-                g => g.Select(r => new ViewModels.AdminCalendarEntry
+                g => g.Select(ts =>
                 {
-                    ServiceName = r.Service?.Name ?? "Service",
-                    Start = r.TimeSlot!.Start,
-                    End = r.TimeSlot!.End,
-                    Status = r.Status,
-                    UserDisplay = r.User?.Email ?? r.UserId
+                    var approved = ts.Reservations
+                        .FirstOrDefault(r => r.Status == ReservationStatus.Approved);
+                    var pending = ts.Reservations
+                        .FirstOrDefault(r => r.Status == ReservationStatus.Pending);
+
+                    var statusLabel = "Free";
+                    var statusClass = "free";
+                    var userDisplay = "-";
+
+                    if (approved != null)
+                    {
+                        statusLabel = "Approved";
+                        statusClass = "approved";
+                        userDisplay = approved.User?.Email ?? approved.UserId;
+                    }
+                    else if (pending != null)
+                    {
+                        statusLabel = "Pending";
+                        statusClass = "pending";
+                        userDisplay = pending.User?.Email ?? pending.UserId;
+                    }
+
+                    return new ViewModels.AdminCalendarEntry
+                    {
+                        ServiceName = ts.Service?.Name ?? "Service",
+                        Start = ts.Start,
+                        End = ts.End,
+                        StatusLabel = statusLabel,
+                        StatusClass = statusClass,
+                        UserDisplay = userDisplay
+                    };
                 }).ToList());
 
         var days = new List<ViewModels.AdminCalendarDay>();

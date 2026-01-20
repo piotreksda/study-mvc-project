@@ -18,7 +18,13 @@
         <div class="col-md-6 col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
-                    <h2 class="h6">@day.Date.ToString("yyyy-MM-dd")</h2>
+                    <h2 class="h6">
+                        @day.Date.ToString("yyyy-MM-dd")
+                        @if (day.Date == DateTime.UtcNow.Date)
+                        {
+                            <span class="badge bg-primary ms-2">Today</span>
+                        }
+                    </h2>
                     @if (!day.Entries.Any())
                     {
                         <p class="text-muted mb-0">No reservations.</p>
@@ -32,7 +38,7 @@
                                     <div class="fw-semibold">@entry.ServiceName</div>
                                     <div>@entry.Start.ToString("HH:mm") - @entry.End.ToString("HH:mm")</div>
                                     <div class="small text-muted">@entry.UserDisplay</div>
-                                    <span class="status-pill status-@entry.Status.ToString().ToLowerInvariant()">@entry.Status</span>
+                                    <span class="status-pill status-@entry.StatusClass">@entry.StatusLabel</span>
                                 </li>
                             }
                         </ul>
