@@ -1,0 +1,29 @@
+@model IEnumerable<Mvc.Booker.Models.Service>
+
+@{
+    ViewData["Title"] = "Services";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Services</h1>
+        <p class="lead">Choose a service and book the best time for you.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Reservations" asp-action="Create">Book now</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text">@item.Description</p>
+                    <p class="fw-semibold">@item.Price.ToString("C")</p>
+                    <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">View details</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

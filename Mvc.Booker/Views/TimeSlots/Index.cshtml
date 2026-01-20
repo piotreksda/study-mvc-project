@@ -1,0 +1,40 @@
+@model IEnumerable<Mvc.Booker.Models.TimeSlot>
+
+@{
+    ViewData["Title"] = "Time slots";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Time slots</h1>
+        <p class="lead">Manage available reservation times.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Add slot</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Service</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Service?.Name</td>
+            <td>@item.Start.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@item.End.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@(item.IsActive ? "Yes" : "No")</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

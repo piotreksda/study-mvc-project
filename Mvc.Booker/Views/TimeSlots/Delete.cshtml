@@ -1,0 +1,23 @@
+@model Mvc.Booker.Models.TimeSlot
+
+@{
+    ViewData["Title"] = "Delete time slot";
+}
+
+<h1>Delete time slot</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this slot for <strong>@Model.Service?.Name</strong>?
+</div>
+
+<ul class="list-unstyled mb-3">
+    <li><strong>Start:</strong> @Model.Start.ToString("yyyy-MM-dd HH:mm")</li>
+    <li><strong>End:</strong> @Model.End.ToString("yyyy-MM-dd HH:mm")</li>
+    <li><strong>Active:</strong> @(Model.IsActive ? "Yes" : "No")</li>
+</ul>
+
+<form asp-action="Delete" class="form-card">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Back</a>
+</form>

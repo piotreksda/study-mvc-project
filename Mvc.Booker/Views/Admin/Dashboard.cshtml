@@ -1,0 +1,69 @@
+@model Mvc.Booker.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Admin dashboard</h1>
+        <p class="lead">Monitor reservations and manage approvals.</p>
+    </div>
+    <div class="chip-group">
+        <span class="chip">Total: <strong>@Model.TotalReservations</strong></span>
+        <span class="chip">Pending: <strong id="pending-count">@Model.PendingReservations</strong></span>
+        <span class="chip">Approved: <strong>@Model.ApprovedReservations</strong></span>
+        <span class="chip">Upcoming slots: <strong>@Model.UpcomingSlots</strong></span>
+    </div>
+</div>
+
+<section class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">Pending approvals</h2>
+        @if (!Model.PendingList.Any())
+        {
+            <p class="text-muted">No pending reservations at the moment.</p>
+        }
+        else
+        {
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.PendingList)
+                {
+                    <tr>
+                        <td>@item.Service?.Name</td>
+                        <td>@item.TimeSlot?.Start.ToString("yyyy-MM-dd HH:mm") - @item.TimeSlot?.End.ToString("HH:mm")</td>
+                        <td>@(item.User?.Email ?? item.UserId)</td>
+                        <td class="text-end">
+                            <form asp-controller="Reservations" asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form asp-controller="Reservations" asp-action="Reject" asp-route-id="@item.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-body">
+        <h2 class="h5">Quick actions</h2>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary" asp-controller="Services" asp-action="Index">Manage services</a>
+            <a class="btn btn-outline-primary" asp-controller="TimeSlots" asp-action="Index">Manage time slots</a>
+        </div>
+    </div>
+</section>

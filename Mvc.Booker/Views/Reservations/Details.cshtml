@@ -1,0 +1,18 @@
+@model Mvc.Booker.Models.Reservation
+
+@{
+    ViewData["Title"] = "Reservation details";
+}
+
+<h1>Reservation details</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>Service:</strong> @Model.Service?.Name</p>
+        <p><strong>Time:</strong> @Model.TimeSlot?.Start.ToString("yyyy-MM-dd HH:mm") - @Model.TimeSlot?.End.ToString("HH:mm")</p>
+        <p><strong>Status:</strong> @Model.Status</p>
+        <p><strong>Created:</strong> @Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link">Back</a>

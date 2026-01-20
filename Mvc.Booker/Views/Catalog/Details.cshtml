@@ -1,0 +1,17 @@
+@model Mvc.Booker.Models.Service
+
+@{
+    ViewData["Title"] = "Service details";
+}
+
+<h1>@Model.Name</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p>@Model.Description</p>
+        <p class="fw-semibold">@Model.Price.ToString("C")</p>
+    </div>
+</div>
+
+<a class="btn btn-primary" asp-controller="Reservations" asp-action="Create">Book this service</a>
+<a asp-action="Index" class="btn btn-link">Back</a>
