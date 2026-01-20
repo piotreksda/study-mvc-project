@@ -24,7 +24,7 @@
     <tbody>
     @foreach (var item in Model)
     {
-        <tr>
+        <tr data-reservation-id="@item.Id">
             <td>@item.Service?.Name</td>
             <td>
                 @item.TimeSlot?.Start.ToString("yyyy-MM-dd HH:mm") -
@@ -37,13 +37,15 @@
             </td>
             <td class="text-end">
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.Id">Details</a>
-                @if (item.Status == Mvc.Booker.Models.ReservationStatus.Pending)
-                {
-                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
-                    </form>
-                }
+                <span class="reservation-actions">
+                    @if (item.Status == Mvc.Booker.Models.ReservationStatus.Pending)
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                    }
+                </span>
             </td>
         </tr>
     }

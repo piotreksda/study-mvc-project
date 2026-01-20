@@ -33,4 +33,50 @@ public class AdminController(ApplicationDbContext context) : Controller
 
         return View(viewModel);
     }
+
+    public async Task<IActionResult> Calendar()
+    {
+        var startDate = DateTime.UtcNow.Date;
+        var endDate = startDate.AddDays(14);
+
+        var reservations = await context.Reservations
+            .Include(r => r.Service)
+            .Include(r => r.TimeSlot)
+            .Include(r => r.User)
+            .Where(r => r.TimeSlot != null && r.TimeSlot.Start >= startDate && r.TimeSlot.Start < endDate)
+            .OrderBy(r => r.TimeSlot!.Start)
+            .AsNoTracking()
+            .ToListAsync();
+
+        var entriesByDay = reservations
+            .GroupBy(r => r.TimeSlot!.Start.Date)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(r => new ViewModels.AdminCalendarEntry
+                {
+                    ServiceName = r.Service?.Name ?? "Service",
+                    Start = r.TimeSlot!.Start,
+                    End = r.TimeSlot!.End,
+                    Status = r.Status,
+                    UserDisplay = r.User?.Email ?? r.UserId
+                }).ToList());
+
+        var days = new List<ViewModels.AdminCalendarDay>();
+        for (var date = startDate; date < endDate; date = date.AddDays(1))
+        {
+            entriesByDay.TryGetValue(date, out var entries);
+            days.Add(new ViewModels.AdminCalendarDay
+            {
+                Date = date,
+                Entries = entries ?? new List<ViewModels.AdminCalendarEntry>()
+            });
+        }
+
+        var viewModel = new ViewModels.AdminCalendarViewModel
+        {
+            Days = days
+        };
+
+        return View(viewModel);
+    }
 }

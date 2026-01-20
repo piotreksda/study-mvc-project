@@ -12,7 +12,7 @@
     <div class="chip-group">
         <span class="chip">Total: <strong>@Model.TotalReservations</strong></span>
         <span class="chip">Pending: <strong id="pending-count">@Model.PendingReservations</strong></span>
-        <span class="chip">Approved: <strong>@Model.ApprovedReservations</strong></span>
+        <span class="chip">Approved: <strong id="approved-count">@Model.ApprovedReservations</strong></span>
         <span class="chip">Upcoming slots: <strong>@Model.UpcomingSlots</strong></span>
     </div>
 </div>
@@ -38,7 +38,7 @@
                 <tbody>
                 @foreach (var item in Model.PendingList)
                 {
-                    <tr>
+                    <tr data-reservation-id="@item.Id">
                         <td>@item.Service?.Name</td>
                         <td>@item.TimeSlot?.Start.ToString("yyyy-MM-dd HH:mm") - @item.TimeSlot?.End.ToString("HH:mm")</td>
                         <td>@(item.User?.Email ?? item.UserId)</td>
@@ -64,6 +64,7 @@
         <div class="d-flex gap-2 flex-wrap">
             <a class="btn btn-outline-primary" asp-controller="Services" asp-action="Index">Manage services</a>
             <a class="btn btn-outline-primary" asp-controller="TimeSlots" asp-action="Index">Manage time slots</a>
+            <a class="btn btn-outline-primary" asp-action="Calendar">View calendar</a>
         </div>
     </div>
 </section>

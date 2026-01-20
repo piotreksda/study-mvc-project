@@ -52,36 +52,64 @@ const attachReservationHub = () => {
     .withAutomaticReconnect()
     .build();
 
-  const showToast = (title, message) => {
-    const container = document.getElementById("toast-container");
-    if (!container || !window.bootstrap) {
+  const updateUserView = (payload) => {
+    const row = document.querySelector(`[data-reservation-id='${payload?.id}']`);
+    if (!row) {
       return;
     }
 
-    const toast = document.createElement("div");
-    toast.className = "toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-    toast.setAttribute("aria-atomic", "true");
-    toast.innerHTML = `
-      <div class="toast-header">
-        <strong class="me-auto">${title}</strong>
-        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-      <div class="toast-body">${message}</div>
-    `;
+    const statusText = (payload?.status ?? "Updated").toString();
+    const pill = row.querySelector(".status-pill");
+    if (pill) {
+      pill.textContent = statusText;
+      pill.classList.remove("status-pending", "status-approved", "status-cancelled");
+      pill.classList.add(`status-${statusText.toLowerCase()}`);
+    }
 
-    container.appendChild(toast);
-    const toastInstance = new bootstrap.Toast(toast, { delay: 10000 });
-    toastInstance.show();
-    toast.addEventListener("hidden.bs.toast", () => toast.remove());
+    if (statusText.toLowerCase() !== "pending") {
+      const actions = row.querySelector(".reservation-actions");
+      if (actions) {
+        actions.innerHTML = "";
+      }
+    }
+  };
+
+  const updateAdminView = (payload) => {
+    const row = document.querySelector(`[data-reservation-id='${payload?.id}']`);
+    if (!row) {
+      return;
+    }
+
+    const statusText = (payload?.status ?? "Updated").toString();
+    if (statusText.toLowerCase() !== "pending") {
+      row.remove();
+
+      const pendingCount = document.getElementById("pending-count");
+      if (pendingCount) {
+        const current = Number.parseInt(pendingCount.textContent ?? "0", 10);
+        pendingCount.textContent = Math.max(0, current - 1).toString();
+      }
+
+      if (statusText.toLowerCase() === "approved") {
+        const approvedCount = document.getElementById("approved-count");
+        if (approvedCount) {
+          const current = Number.parseInt(approvedCount.textContent ?? "0", 10);
+          approvedCount.textContent = (current + 1).toString();
+        }
+      }
+    }
   };
 
   connection.on("ReservationUpdated", (payload) => {
-    const service = payload?.service ?? "Service";
-    const status = payload?.status ?? "updated";
-    showToast("Reservation update", `Reservation for ${service} was ${status.toLowerCase()}.`);
-    setTimeout(() => window.location.reload(), 800);
+    const mode = liveTarget.dataset.liveReservations;
+    if (mode === "admin") {
+      updateAdminView(payload);
+    }
+    if (mode === "user") {
+      updateUserView(payload);
+    }
+
+    window.location.reload();
   });
 
   connection.start().catch(() => {});
