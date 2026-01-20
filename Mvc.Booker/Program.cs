@@ -58,6 +58,13 @@ app.MapHub<ReservationsHub>("/hubs/reservations");
 app.MapRazorPages()
     .WithStaticAssets();
 
-await SeedData.InitializeAsync(app.Services, app.Configuration);
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await SeedData.InitializeAsync(app.Services, app.Configuration);
+}
 
 app.Run();
+
+public partial class Program
+{
+}
