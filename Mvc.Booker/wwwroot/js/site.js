@@ -42,8 +42,8 @@ const attachReservationHub = () => {
     return;
   }
 
-  const pendingCount = document.getElementById("pending-count");
-  if (!pendingCount) {
+  const liveTarget = document.querySelector("[data-live-reservations]");
+  if (!liveTarget) {
     return;
   }
 
@@ -52,8 +52,36 @@ const attachReservationHub = () => {
     .withAutomaticReconnect()
     .build();
 
-  connection.on("ReservationUpdated", () => {
-    window.location.reload();
+  const showToast = (title, message) => {
+    const container = document.getElementById("toast-container");
+    if (!container || !window.bootstrap) {
+      return;
+    }
+
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.setAttribute("aria-atomic", "true");
+    toast.innerHTML = `
+      <div class="toast-header">
+        <strong class="me-auto">${title}</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+      <div class="toast-body">${message}</div>
+    `;
+
+    container.appendChild(toast);
+    const toastInstance = new bootstrap.Toast(toast, { delay: 10000 });
+    toastInstance.show();
+    toast.addEventListener("hidden.bs.toast", () => toast.remove());
+  };
+
+  connection.on("ReservationUpdated", (payload) => {
+    const service = payload?.service ?? "Service";
+    const status = payload?.status ?? "updated";
+    showToast("Reservation update", `Reservation for ${service} was ${status.toLowerCase()}.`);
+    setTimeout(() => window.location.reload(), 800);
   });
 
   connection.start().catch(() => {});
