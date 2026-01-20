@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/aspire/">
+    <Project Path="Mvc.Proj.AppHost/Mvc.Proj.AppHost.csproj" />
+    <Project Path="Mvc.Proj.ServiceDefaults/Mvc.Proj.ServiceDefaults.csproj" />
+  </Folder>
+  <Project Path="Mvc.Booker/Mvc.Booker.csproj" />
+</Solution>
